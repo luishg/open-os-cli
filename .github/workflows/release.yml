@@ -10,7 +10,8 @@
 # Runners are pinned on purpose:
 # - ubuntu-22.04: node-pty is compiled from source and links against the
 #   runner's glibc; 22.04 keeps the floor at glibc 2.34/2.35 (checked below).
-# - macos-15 (arm64): Xcode cross-compiles x64 for the universal build.
+# - macos-15-intel (x64): Xcode cross-compiles arm64 for the universal build.
+#   (The arm64 macos-15 pool had persistent capacity outages in Dec 2026.)
 # - windows-2022: ships Visual Studio 2022, which node-gyp recognises.
 # All runners compile node-pty with their preinstalled toolchains (postinstall
 # and electron-builder both rebuild it against Electron's headers).
@@ -35,7 +36,7 @@ jobs:
           - os: ubuntu-22.04
             platform: linux
             args: --linux
-          - os: macos-15
+          - os: macos-15-intel
             platform: mac
             args: --mac
           - os: windows-2022

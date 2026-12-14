@@ -95,7 +95,7 @@ Local packages must not be published (glibc, see above). For smoke-testing packa
 | Runner | Why pinned | Output |
 |---|---|---|
 | `ubuntu-22.04` | node-pty links against the runner's glibc; 22.04 keeps the floor at 2.35 | `.AppImage`, `.pacman`, `.deb`, `.rpm` |
-| `macos-15` (arm64) | Xcode cross-compiles x64 for the universal build | `-universal.dmg` |
+| `macos-15-intel` (x64) | Xcode cross-compiles arm64 for the universal build (the arm64 pool had capacity outages) | `-universal.dmg` |
 | `windows-2022` | Visual Studio 2022, recognised by node-gyp | `-Setup-{version}.exe` |
 
 Steps: checkout → `actions/setup-node` Node 24 with npm cache → (Linux) `apt-get install libarchive-tools rpm` → `npm ci` (postinstall fails the job if node-pty cannot be rebuilt) → (Linux) `npm run typecheck` + `npm test` → `npm run build && npx electron-builder --linux|--mac|--win --publish never` (`GH_TOKEN` is only for downloading Electron/tool binaries without rate limits) → (Linux) **glibc check**: `objdump -T` on every `build/Release/*.node` under `app.asar.unpacked` plus the main executable; fails if any needs a glibc newer than `GLIBC_2.35` → upload artifacts (`if-no-files-found: error`, 14-day retention). No extra Python/setuptools or `windows-build-tools` steps: the pinned runners' preinstalled toolchains are enough.
