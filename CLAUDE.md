@@ -51,7 +51,7 @@ Wired as `build.afterPack`; runs before signing (on macOS also on the merged uni
 
 asar integrity and `grantFileProtocolExtraPrivileges` are left at defaults.
 
-**macOS universal merge:** `mac.x64ArchFiles: "**/node_modules/node-pty/prebuilds/**"` lets `@electron/universal` accept node-pty's identical single-arch prebuilds (kept as a fallback by postinstall); the compiled `build/Release` binaries are merged with lipo. Xcode on the arm64 runner cross-compiles x64.
+**macOS universal merge:** `mac.x64ArchFiles: "**/node_modules/node-pty/{prebuilds,bin}/**"` lets `@electron/universal` accept node-pty's identical single-arch files: the prebuilds (kept as a fallback by postinstall) and the `bin/darwin-<arch>-<abi>/` copy that @electron/rebuild 4 leaves behind (node-pty never loads it); the compiled `build/Release` binaries are merged with lipo. Xcode on the arm64 runner cross-compiles x64.
 
 ### Platform compatibility
 

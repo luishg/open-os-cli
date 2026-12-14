@@ -116,7 +116,7 @@
       "minimumSystemVersion": "13.0",
       "identity": "-",
       "hardenedRuntime": false,
-      "x64ArchFiles": "**/node_modules/node-pty/prebuilds/**"
+      "x64ArchFiles": "**/node_modules/node-pty/{prebuilds,bin}/**"
     },
     "dmg": {
       "artifactName": "${productName}-${version}-universal.${ext}"
