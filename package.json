@@ -1,31 +1,41 @@
 {
   "name": "open-os-cli",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "description": "Terminal emulator with private, local AI powered by Ollama",
   "main": "dist/main.js",
+  "desktopName": "open-os-cli.desktop",
   "license": "MIT",
   "homepage": "https://open-os.com",
   "author": {
     "name": "Open-OS",
     "email": "hello@open-os.com"
   },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "build": "node build.mjs",
-    "start": "npm run build && electron .",
-    "dist": "npm run build && electron-builder",
-    "postinstall": "electron-rebuild -f -w node-pty || true"
+    "start": "node build.mjs --dev && electron .",
+    "dist": "npm run build && electron-builder --publish never",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node scripts/run-tests.mjs",
+    "postinstall": "node scripts/postinstall.mjs"
   },
   "dependencies": {
-    "node-pty": "^1.0.0"
+    "node-pty": "~1.1.0"
   },
   "devDependencies": {
-    "@electron/rebuild": "^3.7.0",
-    "@xterm/xterm": "^5.5.0",
-    "@xterm/addon-fit": "^0.10.0",
-    "electron": "^33.0.0",
-    "electron-builder": "^25.1.0",
-    "esbuild": "^0.24.0",
-    "typescript": "^5.6.0"
+    "@electron/fuses": "~1.8.0",
+    "@electron/rebuild": "^4.2.1",
+    "@types/node": "^22.20.8",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-unicode11": "^0.9.0",
+    "@xterm/addon-web-links": "^0.12.0",
+    "@xterm/xterm": "^6.0.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "~5.9.3"
   },
   "build": {
     "appId": "com.open-os.cli",
@@ -39,6 +49,11 @@
     "asarUnpack": [
       "**/node_modules/node-pty/**"
     ],
+    "publish": null,
+    "afterPack": "./scripts/after-pack.mjs",
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
     "linux": {
       "target": [
         "AppImage",
@@ -46,39 +61,77 @@
         "deb",
         "rpm"
       ],
-      "category": "System",
-      "executableName": "open-os-cli"
+      "category": "System;TerminalEmulator;",
+      "executableName": "open-os-cli",
+      "syncDesktopName": true,
+      "desktop": {
+        "entry": {
+          "Keywords": "terminal;shell;prompt;command;commandline;cli;ai;ollama;"
+        }
+      }
+    },
+    "appImage": {
+      "artifactName": "${productName}-${version}.${ext}"
+    },
+    "pacman": {
+      "artifactName": "${name}-${version}.${ext}",
+      "depends": [
+        "gtk3",
+        "nss",
+        "libxss",
+        "libnotify",
+        "xdg-utils",
+        "alsa-lib",
+        "libxkbcommon"
+      ]
+    },
+    "deb": {
+      "artifactName": "${name}_${version}_${arch}.${ext}"
+    },
+    "rpm": {
+      "artifactName": "${name}-${version}.${arch}.${ext}",
+      "depends": [
+        "gtk3",
+        "nss",
+        "libXScrnSaver",
+        "libnotify",
+        "xdg-utils",
+        "at-spi2-core",
+        "libXtst",
+        "alsa-lib",
+        "libxkbcommon",
+        "mesa-libgbm"
+      ]
     },
     "mac": {
       "target": [
         {
           "target": "dmg",
-          "arch": ["universal"]
+          "arch": [
+            "universal"
+          ]
         }
       ],
-      "category": "public.app-category.utilities",
-      "minimumSystemVersion": "10.15"
+      "category": "public.app-category.developer-tools",
+      "minimumSystemVersion": "13.0",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "x64ArchFiles": "**/node_modules/node-pty/prebuilds/**"
+    },
+    "dmg": {
+      "artifactName": "${productName}-${version}-universal.${ext}"
     },
     "win": {
       "target": [
         "nsis"
       ]
     },
-    "pacman": {
-      "depends": [
-        "gtk3",
-        "nss",
-        "libxss",
-        "libnotify"
-      ]
-    },
-    "rpm": {
-      "depends": [
-        "gtk3",
-        "nss",
-        "libXScrnSaver",
-        "libnotify"
-      ]
+    "nsis": {
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "open-os cli",
+      "uninstallDisplayName": "open-os cli"
     }
   }
 }

@@ -1,12 +1,30 @@
+# Builds the Linux, macOS and Windows packages and publishes a GitHub Release.
+#
+# - Push a tag `v*` (e.g. `git tag v0.8.0 && git push origin v0.8.0`): build all
+#   platforms, then create the release. Tags containing '-' (v0.8.0-rc1) are
+#   marked as pre-releases. Release notes come from the tag's CHANGELOG.md
+#   section (falls back to GitHub-generated notes when there is none).
+# - Run manually (workflow_dispatch): dry run, builds and uploads the packages
+#   as workflow artifacts only; no release is created.
+#
+# Runners are pinned on purpose:
+# - ubuntu-22.04: node-pty is compiled from source and links against the
+#   runner's glibc; 22.04 keeps the floor at glibc 2.34/2.35 (checked below).
+# - macos-15 (arm64): Xcode cross-compiles x64 for the universal build.
+# - windows-2022: ships Visual Studio 2022, which node-gyp recognises.
+# All runners compile node-pty with their preinstalled toolchains (postinstall
+# and electron-builder both rebuild it against Electron's headers).
+
 name: Build & Release
 
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -14,56 +32,75 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-22.04
             platform: linux
             args: --linux
-          - os: macos-latest
+          - os: macos-15
             platform: mac
             args: --mac
-          - os: windows-latest
+          - os: windows-2022
             platform: win
             args: --win
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
+          cache: npm
 
-      # Linux: bsdtar for pacman, rpmbuild for rpm
+      # bsdtar (libarchive-tools) for .pacman, rpmbuild for .rpm (both via fpm)
       - name: Install Linux build deps
         if: matrix.platform == 'linux'
         run: sudo apt-get update && sudo apt-get install -y libarchive-tools rpm
 
-      # macOS: Python needed for node-gyp (node-pty)
-      - name: Install macOS build deps
-        if: matrix.platform == 'mac'
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      # Python 3.12 removed distutils; node-gyp needs it via setuptools
-      - name: Restore distutils for node-gyp
-        if: matrix.platform == 'mac'
-        run: pip install setuptools
-
-      # Windows: build tools for node-gyp (node-pty)
-      - name: Install Windows build deps
-        if: matrix.platform == 'win'
-        run: npm install --global windows-build-tools || true
-
+      # Runs scripts/postinstall.mjs, which fails the job if node-pty cannot
+      # be rebuilt for Electron.
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
+      - name: Typecheck & unit tests
+        if: matrix.platform == 'linux'
+        run: |
+          npm run typecheck
+          npm test
+
+      # GH_TOKEN only lets electron-builder download Electron/tool binaries
+      # without hitting rate limits; publishing is done by the release job.
       - name: Build & package
         run: npm run build && npx electron-builder ${{ matrix.args }} --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Check glibc baseline of Linux binaries
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAX_ALLOWED=GLIBC_2.35
+          unpacked=release/linux-unpacked
+          mapfile -t files < <(find "$unpacked/resources/app.asar.unpacked" -type f -name '*.node' -path '*/build/Release/*')
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::error::No compiled native modules found under $unpacked"
+            exit 1
+          fi
+          files+=("$unpacked/open-os-cli")
+          fail=0
+          for f in "${files[@]}"; do
+            need=$( (objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' || true) | sort -uV | tail -n 1)
+            echo "$f requires ${need:-no versioned glibc symbols}"
+            if [ -n "$need" ] && [ "$(printf '%s\n%s\n' "$need" "$MAX_ALLOWED" | sort -V | tail -n 1)" != "$MAX_ALLOWED" ]; then
+              echo "::error file=$f::requires $need, newer than $MAX_ALLOWED"
+              fail=1
+            fi
+          done
+          exit "$fail"
+
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.platform }}
           path: |
@@ -74,25 +111,52 @@ jobs:
             release/*.dmg
             release/*.exe
           if-no-files-found: error
+          retention-days: 14
 
   release:
     needs: build
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
 
     steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
 
-      - name: List artifacts
-        run: find artifacts -type f | sort
+      - name: Checksums
+        working-directory: artifacts
+        run: |
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Release notes from CHANGELOG.md
+        id: notes
+        run: |
+          if node scripts/extract-changelog.mjs "$GITHUB_REF_NAME" > release-notes.md; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            cat release-notes.md
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No CHANGELOG.md section for $GITHUB_REF_NAME; using generated release notes."
+          fi
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: artifacts/*
-          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body_path: ${{ steps.notes.outputs.found == 'true' && 'release-notes.md' || '' }}
+          generate_release_notes: ${{ steps.notes.outputs.found != 'true' }}
+          prerelease: ${{ contains(github.ref_name, '-') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

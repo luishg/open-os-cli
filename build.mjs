@@ -1,40 +1,77 @@
+// Bundles the app into dist/ with esbuild (esbuild only strips types; run
+// `npm run typecheck` for type errors).
+//
+//   dist/main.js               main process   (src/main/index.ts, Node/CJS)
+//   dist/preload.js            preload        (src/preload.ts, sandboxed CJS)
+//   dist/frontend/renderer.js  renderer       (src/frontend/renderer.ts, IIFE)
+//   dist/frontend/{index.html,styles.css,xterm.css}, dist/icon.png
+//
+// dist/ is wiped first so files from removed sources never get packaged.
+// `node build.mjs --dev` adds linked sourcemaps (kept out of release builds).
+
 import * as esbuild from 'esbuild';
-import { cpSync, mkdirSync } from 'fs';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-mkdirSync('dist/frontend', { recursive: true });
+const root = dirname(fileURLToPath(import.meta.url));
+const r = (...p) => join(root, ...p);
+const dev = process.argv.includes('--dev');
 
-// Main process (Node.js context)
-await esbuild.build({
-  entryPoints: ['src/main.ts'],
+// Electron 45 embeds Node 24 and Chromium 156; targets are kept a little
+// older on purpose (only affects syntax lowering, never runtime features).
+const NODE_TARGET = 'node22';
+const CHROME_TARGET = 'chrome140';
+
+const common = {
   bundle: true,
-  platform: 'node',
-  format: 'cjs',
-  external: ['electron', 'node-pty'],
-  outfile: 'dist/main.js',
-});
+  sourcemap: dev ? 'linked' : false,
+  minify: false,
+  logLevel: 'warning',
+  absWorkingDir: root,
+};
 
-// Preload script (Node.js context, runs in renderer)
-await esbuild.build({
-  entryPoints: ['src/preload.ts'],
-  bundle: true,
-  platform: 'node',
-  format: 'cjs',
-  external: ['electron'],
-  outfile: 'dist/preload.js',
-});
+rmSync(r('dist'), { recursive: true, force: true });
+mkdirSync(r('dist/frontend'), { recursive: true });
 
-// Renderer (browser context — bundles xterm.js into the output)
-await esbuild.build({
-  entryPoints: ['src/frontend/renderer.ts'],
-  bundle: true,
-  platform: 'browser',
-  format: 'iife',
-  outfile: 'dist/frontend/renderer.js',
-});
+await Promise.all([
+  // Main process. node-pty is a native module: it stays in node_modules
+  // (unpacked from the asar by electron-builder) and is required at runtime.
+  esbuild.build({
+    ...common,
+    entryPoints: [r('src/main/index.ts')],
+    platform: 'node',
+    format: 'cjs',
+    target: NODE_TARGET,
+    external: ['electron', 'node-pty'],
+    outfile: r('dist/main.js'),
+  }),
+  // Preload runs sandboxed: only `electron` may be required.
+  esbuild.build({
+    ...common,
+    entryPoints: [r('src/preload.ts')],
+    platform: 'node',
+    format: 'cjs',
+    target: NODE_TARGET,
+    external: ['electron'],
+    outfile: r('dist/preload.js'),
+  }),
+  // Renderer: browser context, xterm.js and addons are bundled in.
+  esbuild.build({
+    ...common,
+    entryPoints: [r('src/frontend/renderer.ts')],
+    platform: 'browser',
+    format: 'iife',
+    target: CHROME_TARGET,
+    outfile: r('dist/frontend/renderer.js'),
+  }),
+]);
 
-// Copy static files
-cpSync('src/frontend/index.html', 'dist/frontend/index.html');
-cpSync('src/frontend/styles.css', 'dist/frontend/styles.css');
-cpSync('node_modules/@xterm/xterm/css/xterm.css', 'dist/frontend/xterm.css');
+cpSync(r('src/frontend/index.html'), r('dist/frontend/index.html'));
+cpSync(r('src/frontend/styles.css'), r('dist/frontend/styles.css'));
+cpSync(r('node_modules/@xterm/xterm/css/xterm.css'), r('dist/frontend/xterm.css'));
+// Linux window icon, loaded at runtime from path.join(__dirname, 'icon.png').
+// build/ itself is never packaged (it is electron-builder's buildResources).
+cpSync(r('build/icon.png'), r('dist/icon.png'));
 
-console.log('Build complete.');
+console.log(`Build complete${dev ? ' (dev, with sourcemaps)' : ''}.`);

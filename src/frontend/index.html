@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <!-- The renderer never fetches anything: all I/O goes through the preload IPC bridge. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>open-os cli</title>
   <link rel="stylesheet" href="./xterm.css">
   <link rel="stylesheet" href="./styles.css">
@@ -10,8 +12,8 @@
 
   <!-- Tab bar -->
   <div id="tab-bar">
-    <button id="tab-add" title="New Tab">+</button>
-    <button id="tab-add-chat" title="Open a new chat-only tab">+ chat</button>
+    <button id="tab-add" type="button" title="New terminal tab">+</button>
+    <button id="tab-add-chat" type="button" title="Open a new chat-only tab">+ chat</button>
   </div>
 
   <!-- Terminal container: each tab creates a child .terminal-pane inside here -->
@@ -23,8 +25,8 @@
       <span>open-os</span>
       <span id="ai-model-label"></span>
       <span id="ai-status"></span>
-      <button id="ai-settings" title="Settings">&#9881;</button>
-      <button id="ai-close">&times;</button>
+      <button id="ai-settings" type="button" title="Settings (opens config.conf)">&#9881;</button>
+      <button id="ai-close" type="button" title="Close panel">&times;</button>
     </div>
 
     <!-- Model selection: shown when no model or user wants to switch -->
@@ -36,12 +38,12 @@
     <!-- Model info: shown when a model is selected -->
     <div id="ai-model-info" class="hidden">
       <div id="ai-model-details"></div>
-      <button id="ai-change-model">Change model</button>
+      <button id="ai-change-model" type="button">Change model</button>
     </div>
   </div>
 
   <!-- Hint bar -->
-  <div id="hint-bar">Ctrl+Space &mdash; open-os inline &nbsp;|&nbsp; Click here &mdash; open-os panel</div>
+  <div id="hint-bar">Ctrl+Space &mdash; open-os inline &nbsp;|&nbsp; Click here &mdash; model panel</div>
 
   <script src="./renderer.js"></script>
 </body>

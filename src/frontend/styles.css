@@ -59,7 +59,8 @@ body {
 .tab-title {
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 150px;
+  white-space: nowrap;
+  max-width: 180px;
 }
 
 .tab-close {
@@ -152,7 +153,9 @@ body {
 /* Prevent xterm canvas from overflowing padding on the right side */
 .terminal-pane .xterm { overflow: hidden; }
 
-/* Hide xterm.js scrollbar — scroll via mouse wheel / Shift+PgUp like standard terminals */
+/* Hide xterm.js scrollbar — scroll via mouse wheel / Shift+PgUp like standard terminals.
+   xterm 6 draws its own DOM scrollbar (overlaying the last column); xterm 5 used the native one. */
+.terminal-pane .xterm .xterm-scrollable-element > .scrollbar { display: none !important; }
 .xterm-viewport::-webkit-scrollbar { display: none; }
 .xterm-viewport { scrollbar-width: none; }
 
@@ -178,6 +181,11 @@ body {
 
 #hint-bar.hidden {
   display: none;
+}
+
+/* Short-lived message (e.g. "inline AI unavailable in full-screen apps") */
+#hint-bar.message {
+  color: var(--accent, #00b4d8);
 }
 
 /* --- Panel: slide-up overlay from the bottom --------------- */
@@ -306,6 +314,9 @@ body {
 /* Model list entries — CLI-style rows with chevron marker, not cards */
 .model-btn {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 7px 12px 7px 24px;
   background: transparent;
   color: #e0e0e0;
@@ -337,6 +348,22 @@ body {
 .model-btn:hover::before {
   color: var(--accent, #00b4d8);
 }
+
+.model-btn-meta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.model-btn-meta .panel-badge { margin-right: 0; }
+
+.model-btn-size { color: #7a8899; }
+
+/* Currently configured model */
+.model-btn.current { color: var(--accent, #00b4d8); }
+.model-btn.current::before { content: '●'; color: var(--accent, #00b4d8); font-size: 9px; }
 
 /* --- Model label in header --------------------------------- */
 
@@ -396,7 +423,7 @@ body {
   min-width: 90px;
 }
 
-#ai-model-details .panel-badge {
+.panel-badge {
   display: inline-block;
   padding: 1px 7px;
   border-radius: 3px;
@@ -406,10 +433,13 @@ body {
   margin-right: 4px;
 }
 
-#ai-model-details .panel-badge.thinking { border-color: #6d28d9; color: #a78bfa; }
-#ai-model-details .panel-badge.vision { border-color: #0e7490; color: #22d3ee; }
-#ai-model-details .panel-badge.tools { border-color: #b45309; color: #fbbf24; }
-#ai-model-details .panel-badge.completion { border-color: #166534; color: #4ade80; }
+.panel-badge.thinking { border-color: #6d28d9; color: #a78bfa; }
+.panel-badge.vision { border-color: #0e7490; color: #22d3ee; }
+.panel-badge.tools { border-color: #b45309; color: #fbbf24; }
+.panel-badge.completion { border-color: #166534; color: #4ade80; }
+.panel-badge.cloud { border-color: #1d4ed8; color: #93c5fd; }
+
+.panel-loading { color: #3a5a7c; }
 
 /* "Change model" — subtle text action, not a card */
 #ai-change-model {
@@ -454,6 +484,10 @@ body {
 /* Welcome block — rendered as a single <pre> inside .chat-messages so it
    scrolls away exactly like the terminal welcome in xterm.js.
    line-height: normal (~1.2) closely matches xterm.js canvas cell height. */
+.chat-welcome .cw-brand { color: #00afff; }  /* ANSI 256 color 39 (S.brand) */
+.chat-welcome .cw-dim { color: #8a8a8a; }    /* ANSI 256 color 245 (S.gray) */
+.chat-welcome .cw-white { color: #ffffff; font-weight: bold; }
+
 .chat-welcome {
   margin: 0 0 16px 0;
   padding: 0;
@@ -502,6 +536,27 @@ body {
   color: #ff6b6b;
   font-style: italic;
 }
+
+.chat-stopped {
+  color: #555e70;
+  font-style: italic;
+  font-size: 0.85em;
+  margin-top: 4px;
+}
+
+.chat-empty { color: #555e70; }
+
+/* Links in chat answers open in the system browser */
+.chat-msg a.chat-link {
+  color: #7dd3fc;
+  text-decoration: underline;
+  text-decoration-color: rgba(125, 211, 252, 0.4);
+  text-underline-offset: 2px;
+  word-break: break-all;
+  cursor: pointer;
+}
+
+.chat-msg a.chat-link:hover { text-decoration-color: #7dd3fc; }
 
 .chat-msg-label {
   font-size: 0.8em;
@@ -571,6 +626,12 @@ body {
   overflow-y: auto;
 }
 
+/* Tool failures (ERROR: ... results) */
+.chat-tool-result.error {
+  border-left-color: #b91c1c;
+  color: #fca5a5;
+}
+
 /* Streaming indicator */
 .chat-streaming-cursor {
   display: inline-block;
@@ -598,6 +659,36 @@ body {
 .chat-msg-assistant h1 { font-size: 1.25em; color: var(--accent, #00b4d8); }
 .chat-msg-assistant h2 { font-size: 1.1em; color: var(--accent, #00b4d8); }
 .chat-msg-assistant h3 { font-size: 1.0em; color: #7dd3fc; }
+
+/* Code block with a Copy button in the top-right corner */
+.chat-msg-assistant .chat-code {
+  position: relative;
+}
+
+.chat-code-copy {
+  position: absolute;
+  top: 14px; /* inside the <pre>, which has an 8px top margin */
+  right: 8px;
+  padding: 1px 8px;
+  background: #0a1628;
+  border: 1px solid #2a3a4c;
+  border-radius: 3px;
+  color: #7a8899;
+  font-family: inherit;
+  font-size: 0.75em;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.chat-code:hover .chat-code-copy,
+.chat-code-copy:focus-visible {
+  opacity: 1;
+}
+
+.chat-code-copy:hover {
+  color: var(--accent, #00b4d8);
+}
 
 .chat-msg-assistant pre.chat-code-block {
   background: #0d1b2a;
@@ -687,9 +778,28 @@ body {
   opacity: 0.5;
 }
 
-/* Send button — hidden; Enter sends. Kept in DOM for programmatic fallback. */
+/* Send button — hidden while idle (Enter sends); shown as "Stop" while an answer streams. */
 .chat-send {
   display: none;
+}
+
+.chat-send.stop {
+  display: inline-block;
+  align-self: center;
+  padding: 1px 10px;
+  background: transparent;
+  border: 1px solid #2a3a4c;
+  border-radius: 3px;
+  color: #9aa4b8;
+  font-family: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chat-send.stop:hover {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
 }
 
 /* Model info / footer bar (below input) — CLI-style: subtle but legible */
@@ -752,6 +862,7 @@ body {
 .chat-capability-badge.thinking { border-color: #6d28d9; color: #a78bfa; }
 .chat-capability-badge.vision { border-color: #0e7490; color: #22d3ee; }
 .chat-capability-badge.tools { border-color: #b45309; color: #fbbf24; }
+.chat-capability-badge.cloud { border-color: #1d4ed8; color: #93c5fd; }
 
 /* Response metrics (below each assistant message) */
 .chat-response-metrics {

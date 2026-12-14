@@ -12,37 +12,35 @@ Part of **Open-OS** (https://open-os.com/): open, smart tools that make technolo
 
 **open-os cli** is a terminal emulator with integrated AI assistance. It runs your shell normally and adds AI features that are explicit and approval-gated.
 
-- Full terminal emulator (bash/zsh/fish via PTY)
-- **Tabs** — open multiple independent terminals in one window, each with its own shell and AI context
-- **Chat tabs** — dedicated LLM conversation tabs with markdown rendering, thinking block support, and streaming
-- **Agent mode** — chat tabs can search the web (DuckDuckGo) and read any public URL when the model decides it needs information beyond its training data (only for models with the `tools` capability; zero new dependencies, no API keys)
-- **Inline AI** mode (Ctrl+Space in the terminal) for command suggestions with approval gate
-- **Model panel** for selecting and inspecting Ollama models (capabilities, parameters, context window)
-- Streaming responses from local LLMs via Ollama
-- Commands are never executed without explicit user approval
-- First-run setup wizard for model selection
-- Configurable font, cursor, padding, keybindings, and theme colors
-- Theme file support for customizing terminal and UI colors
-- Configuration persisted at `~/.config/open-os-cli/config.conf`
+- Full terminal emulator (bash, zsh, fish, nushell, PowerShell, cmd… via a real PTY), with true color and emoji/CJK widths
+- **Tabs** — multiple independent terminals in one window, each with its own shell and AI context. New tabs open in the current tab's directory, and tab titles follow the title set by the shell or the running program
+- **Inline AI** (Ctrl+Space in the terminal) — command suggestions for *your* OS, shell and current directory, with an approval gate. Nothing runs without your explicit key press
+- **Chat tabs** — direct conversations with your model: markdown, thinking blocks, streaming, a **Stop** button and a **Copy** button on code blocks
+- **Agent mode** — in chat tabs, models with the `tools` capability can search the web and read public pages. DuckDuckGo by default (no account); optional Ollama web search or your own SearXNG. Errors such as a DuckDuckGo bot challenge are reported honestly
+- **Model panel** for selecting and inspecting Ollama models (capabilities, parameters, context window, cloud models)
+- Standard keyboard shortcuts for tabs, copy/paste and font zoom; **clickable links** (Ctrl+click, Cmd+click on macOS)
+- Configuration in a plain text file at `~/.config/open-os-cli/config.conf`, **applied live** as you save it; themes for terminal and UI colors
 
 ---
 
-## Download & install (v0.7.2)
+## Download & install (v0.8.0)
 
-Download from the [GitHub Releases page](https://github.com/luishg/open-os-cli/releases/tag/v0.7.2).
+Download from the [GitHub Releases page](https://github.com/luishg/open-os-cli/releases/tag/v0.8.0). Each release also includes a `SHA256SUMS.txt` file with checksums. Sizes are approximate.
 
 ### AppImage (any Linux distro)
 
 | File | Size |
 |---|---|
-| [`open-os-cli-0.7.2.AppImage`](https://github.com/luishg/open-os-cli/releases/download/v0.7.2/open-os-cli-0.7.2.AppImage) | ~105 MB |
+| [`open-os-cli-0.8.0.AppImage`](https://github.com/luishg/open-os-cli/releases/download/v0.8.0/open-os-cli-0.8.0.AppImage) | ~105 MB |
 
 ```bash
-chmod +x open-os-cli-0.7.2.AppImage
-./open-os-cli-0.7.2.AppImage
+chmod +x open-os-cli-0.8.0.AppImage
+./open-os-cli-0.8.0.AppImage
 ```
 
-No installation needed. Works on any Linux distro with FUSE support. To integrate with your system launcher, use [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher) or move it to `~/Applications/` and create a `.desktop` entry.
+No installation needed and no `libfuse2` required (static AppImage runtime). Works on Ubuntu 24.04 and other distros that restrict unprivileged user namespaces. To integrate with your system launcher, use [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher) or move it to `~/Applications/` and create a `.desktop` entry.
+
+Linux packages require x86_64 and glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and later).
 
 ### Arch Linux / Omarchy (AUR)
 
@@ -58,378 +56,244 @@ Alternatively, download the `.pacman` package directly:
 
 | File | Size |
 |---|---|
-| [`open-os-cli-0.7.2.pacman`](https://github.com/luishg/open-os-cli/releases/download/v0.7.2/open-os-cli-0.7.2.pacman) | ~73 MB |
+| [`open-os-cli-0.8.0.pacman`](https://github.com/luishg/open-os-cli/releases/download/v0.8.0/open-os-cli-0.8.0.pacman) | ~73 MB |
 
 ```bash
-sudo pacman -U open-os-cli-0.7.2.pacman
+sudo pacman -U open-os-cli-0.8.0.pacman
 ```
 
-After installing, launch with:
-
-```bash
-open-os-cli
-```
-
-To uninstall:
-
-```bash
-sudo pacman -R open-os-cli
-```
+Launch with `open-os-cli`. To uninstall: `sudo pacman -R open-os-cli`.
 
 ### Debian / Ubuntu (.deb)
 
 | File | Size |
 |---|---|
-| [`open-os-cli_0.7.2_amd64.deb`](https://github.com/luishg/open-os-cli/releases/download/v0.7.2/open-os-cli_0.7.2_amd64.deb) | ~73 MB |
+| [`open-os-cli_0.8.0_amd64.deb`](https://github.com/luishg/open-os-cli/releases/download/v0.8.0/open-os-cli_0.8.0_amd64.deb) | ~73 MB |
 
 ```bash
-sudo dpkg -i open-os-cli_0.7.2_amd64.deb
+sudo apt install ./open-os-cli_0.8.0_amd64.deb
 ```
 
-After installing, launch with:
-
-```bash
-open-os-cli
-```
-
-To uninstall:
-
-```bash
-sudo dpkg -r open-os-cli
-```
+Launch with `open-os-cli`. To uninstall: `sudo apt remove open-os-cli`.
 
 ### Fedora / RHEL (.rpm)
 
 | File | Size |
 |---|---|
-| [`open-os-cli-0.7.2.x86_64.rpm`](https://github.com/luishg/open-os-cli/releases/download/v0.7.2/open-os-cli-0.7.2.x86_64.rpm) | ~73 MB |
+| [`open-os-cli-0.8.0.x86_64.rpm`](https://github.com/luishg/open-os-cli/releases/download/v0.8.0/open-os-cli-0.8.0.x86_64.rpm) | ~73 MB |
 
 ```bash
-sudo dnf install open-os-cli-0.7.2.x86_64.rpm
+sudo dnf install ./open-os-cli-0.8.0.x86_64.rpm
 ```
 
-After installing, launch with:
-
-```bash
-open-os-cli
-```
-
-To uninstall:
-
-```bash
-sudo dnf remove open-os-cli
-```
+Launch with `open-os-cli`. To uninstall: `sudo dnf remove open-os-cli`.
 
 ### macOS (.dmg)
 
 | File | Size |
 |---|---|
-| [`open-os-cli-0.7.2-universal.dmg`](https://github.com/luishg/open-os-cli/releases/download/v0.7.2/open-os-cli-0.7.2-universal.dmg) | ~150 MB |
+| [`open-os-cli-0.8.0-universal.dmg`](https://github.com/luishg/open-os-cli/releases/download/v0.8.0/open-os-cli-0.8.0-universal.dmg) | ~150 MB |
 
-Open the `.dmg` and drag **open-os-cli** to your Applications folder. The DMG is a universal binary that works on both Apple Silicon (M1/M2/M3) and Intel Macs.
+Open the `.dmg` and drag **open-os-cli** to your Applications folder. The DMG is a universal binary for Apple Silicon and Intel Macs. **Requires macOS 13 Ventura or later.**
 
-> Note: the app is not signed with an Apple Developer certificate. On first launch, right-click → Open to bypass Gatekeeper. Requires macOS 10.15 Catalina or later.
+> The app is ad-hoc signed, not signed with an Apple Developer certificate or notarized, so macOS blocks the first launch. Open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Alternatively, from a terminal:
+>
+> ```bash
+> xattr -dr com.apple.quarantine /Applications/open-os-cli.app
+> ```
 
 ### Windows (.exe)
 
 | File | Size |
 |---|---|
-| [`open-os-cli.Setup.0.7.2.exe`](https://github.com/luishg/open-os-cli/releases/download/v0.7.2/open-os-cli.Setup.0.7.2.exe) | ~78 MB |
+| [`open-os-cli-Setup-0.8.0.exe`](https://github.com/luishg/open-os-cli/releases/download/v0.8.0/open-os-cli-Setup-0.8.0.exe) | ~78 MB |
 
-Run the installer. After installing, search for **open-os-cli** in the Start menu.
+Run the installer (per-user, no admin rights needed). After installing, search for **open-os-cli** in the Start menu. Requires Windows 10 or later (x64).
 
-> Note: the installer is not code-signed. Windows SmartScreen may show a warning — click "More info" → "Run anyway".
+> The installer is not code-signed. Windows SmartScreen may show a warning — click "More info" → "Run anyway".
 
 To uninstall: Settings → Apps → open-os-cli → Uninstall.
 
 ### Requirements
 
-- **Ollama** running locally for AI features (`ollama serve`). The terminal works without it — AI features are optional.
-
----
-
-## Stack
-
-| Layer | Technology | Role |
-|---|---|---|
-| Window | Electron | Desktop app shell, IPC between processes |
-| Terminal | xterm.js + node-pty | Terminal rendering (browser) + real PTY (Node.js) |
-| AI | Ollama HTTP API | Local LLM, streaming `/api/chat` |
-| Language | TypeScript | Everything |
-| Build | esbuild + electron-builder | Bundling + packaging |
-
----
-
-## Development
-
-### Prerequisites
-- **Node.js** 20+
-- **Build tools** for native modules (node-pty):
-  - Arch Linux: `sudo pacman -S base-devel`
-  - Ubuntu/Debian: `sudo apt install build-essential`
-- **Ollama** running locally (`ollama serve`)
-
-### Install and start
-
-```bash
-git clone <repo-url> open-os-cli
-cd open-os-cli
-npm install        # installs deps + rebuilds node-pty for Electron
-npm start          # builds TypeScript + launches the app
-```
-
-### First run
-1. The terminal opens with a welcome message
-2. Press **Ctrl+Space** — the setup wizard appears if no model is configured
-3. Select an Ollama model from the list
-4. Start using AI assistance
+- **Ollama** for AI features (`ollama serve`), by default at `http://127.0.0.1:11434` — see [Ollama connection](#ollama-connection) to use another host. The terminal works without it; AI features are optional.
 
 ---
 
 ## Usage
 
+### First run
+
+The first terminal tab shows a welcome message with the state of Ollama (running, models installed, model selected). Press **Ctrl+Space** (or click the bar at the bottom): if no model is configured, the model panel opens so you can pick one of your installed Ollama models.
+
 ### Tabs
 
-Open multiple independent terminals in one window. Each tab has its own shell, AI conversation history, and inline AI state. The AI panel overlay is shared across tabs.
+Each tab has its own shell, AI conversation history and inline AI state.
 
-- **New terminal tab**: click the **+** button in the tab bar, or right-click → **New Tab**
-- **New chat tab**: right-click → **New Chat Tab**
-- **Switch tabs**: click on a tab
-- **Close tab**: click the **x** on a tab (hidden when only one tab remains)
+- **New terminal tab**: **+** in the tab bar, right-click → **New Tab**, or the shortcut (Ctrl+Shift+T / Cmd+T). It starts in the current tab's working directory (configurable).
+- **New chat tab**: **+ chat** in the tab bar, right-click → **New Chat Tab**, or Cmd+Shift+T on macOS.
+- **Switch tabs**: click, or Ctrl+Tab / Ctrl+Shift+Tab (see [shortcuts](#keyboard-shortcuts)).
+- **Close a tab**: the **×** on the tab, middle-click on the tab, or Ctrl+Shift+W / Cmd+W. Closing the last tab asks before quitting.
+- Typing `exit` closes the tab. If the shell exits with an error, the tab stays open and Enter restarts it.
 
-Terminal tabs are named "Terminal N" and chat tabs "Chat N". Both share the same tab bar and numbering sequence, so you can freely alternate between terminals and conversations.
+Tab titles follow the title set by your shell or the running program (falling back to "Terminal N" / "Chat N").
+
+### Inline mode (Ctrl+Space)
+
+Press **Ctrl+Space** in a terminal tab to ask for a command:
+
+1. A separator marks the start of the AI block and an `open-os >` prompt appears.
+2. Type your question and press **Enter**. While typing: **Tab** completes file and directory names (relative to the shell's current directory), **Arrow Up/Down** browse your previous AI prompts (kept for the session), **Ctrl+U** clears the line, **Ctrl+W** deletes a word.
+3. The AI answers with a short explanation and up to 5 suggested commands.
+4. **One command**: `[I]nsert` puts it on your shell prompt for editing, `[R]un` executes it, `[C]ancel` discards it.
+5. **Several commands**: they are shown one at a time — `[R]un` executes that one and then shows the next, `[S]kip` goes to the next, `[C]ancel` drops the rest.
+6. A closing separator marks the end of the AI block.
+
+Details that matter:
+
+- **Esc** (or Ctrl+C, or Ctrl+Space again) cancels at any point, including while the model is answering. Leaving inline mode **never runs what you had half-typed** at your shell prompt; it is left as it was.
+- Before `[I]nsert` or `[R]un`, the shell's current line is cleared, so your half-typed text doesn't get mixed with the command (in bash/zsh/fish you can get it back with Ctrl+Y).
+- **Every line** of a suggested command is shown before you approve it. Multi-line commands (heredocs, etc.) are supported; commands longer than 40 lines can't be `[R]un` from the preview — use `[I]nsert` to review them in the shell.
+- Control characters and escape sequences are removed from suggestions (with a visible warning), so what you see is exactly what will be sent.
+- Inline mode is not available while a full-screen program (vim, less, top…) is running.
+
+**What the AI sees:** your OS and version, architecture, package manager, your shell and its syntax rules (bash/zsh, fish, PowerShell, cmd, nushell), the current directory, the date, the last ~40 lines of terminal output (excluding the welcome banner and previous AI blocks) and the last few inline exchanges of that tab. Nothing is sent anywhere except to your Ollama server.
 
 ### Chat tabs
 
-Chat tabs provide a direct conversation interface with your configured LLM — no terminal, no commands, just chat.
+Chat tabs are a direct conversation with your configured model — no terminal, no commands.
 
-- **Open**: right-click → **New Chat Tab**
-- **Send a message**: type in the input field and press **Enter** (Shift+Enter for new line)
-- **Streaming**: responses appear token by token as the LLM generates them
-- **Markdown**: responses are rendered with markdown formatting (headers, bold, italic, code blocks, inline code, lists)
-- **Thinking blocks**: reasoning models (e.g. DeepSeek R1, Gemma 4, QwQ) show their thinking process in a styled block before the response (uses Ollama's native `think: true` API)
-- **Independent conversations**: each chat tab maintains its own conversation history (up to 25 exchanges)
-- **Ctrl+Space**: focuses the chat input (instead of entering inline mode)
-- **Copy/Paste**: works via right-click context menu
-- **Clear**: right-click → Clear empties the chat message history
+- **Send**: **Enter** (Shift+Enter for a new line).
+- **Stop**: while a reply streams, the Send button becomes **Stop** (Esc also stops).
+- **Markdown** rendering (headers, bold, italic, lists, inline code, code blocks with a **Copy** button); links open in your browser.
+- **Thinking blocks**: reasoning models (DeepSeek R1, Qwen 3, gpt-oss…) show their reasoning in a separate block (Ollama's `think` API, used only with models that support it).
+- **Model info bar** under the input: model, size, capabilities and context window. Each reply shows tokens, tokens/s, time to first token, total time and how much of the loaded context is in use.
+- **History**: each chat tab keeps its own conversation (last 20 exchanges). Right-click → **Clear** (Cmd+K on macOS) empties the chat and forgets the history.
+- Ctrl+Space in a chat tab focuses the input.
 
 ### Agent mode (web tools)
 
-When the configured model exposes the `tools` capability (look for the 🔧 `tools` badge in the model info bar), chat tabs give it access to two built-in web tools:
+When the selected model has the `tools` capability (look for the `tools` badge), chat tabs give it two read-only tools:
 
 | Tool | What it does |
 |---|---|
-| `web_search(query)` | Searches the web via DuckDuckGo and returns the top 5 results (title, URL, snippet). |
-| `fetch_url(url)` | Downloads any public http/https page and extracts up to 5000 chars of plain text. |
+| `web_search(query)` | Searches the web and returns the top 5 results (title, URL, snippet). |
+| `fetch_url(url)` | Downloads a public http/https page and returns up to 6,000 characters of readable text (HTML, plain text or JSON). |
 
-The model decides when to use them. Examples that typically trigger a tool call:
+The model decides when to use them (e.g. *"What's the latest version of Electron?"*, *"Summarize https://ollama.com"*). Tool calls and their results appear **inline in the reply** — you always see what the agent consulted. Each question allows up to 5 rounds with at most 3 tool calls per round; the last round always produces an answer.
 
-- *"What's the latest version of Electron?"* → `web_search`
-- *"Summarize the home page of https://ollama.com"* → `fetch_url`
-- *"Find the main headlines on www.marca.com right now"* → `fetch_url` (or `web_search` first)
+**Search providers** (`web-search-provider` in the config):
 
-Tool calls and their results appear **inline in the conversation** as styled blocks — you always see what the agent consulted before it answered. The agent loop is capped at 4 rounds per query to prevent runaway chains.
+| Provider | Setup |
+|---|---|
+| `duckduckgo` | Default, no account. DuckDuckGo sometimes blocks automated searches with a bot challenge; the agent then tells you web search is unavailable instead of pretending there were no results. |
+| `ollama` | [Ollama's web search API](https://ollama.com). Needs an ollama.com API key: set `ollama-api-key = …` or the `OLLAMA_API_KEY` environment variable. When a key is present and no provider is set, `ollama` is used automatically. |
+| `searxng` | Your own [SearXNG](https://docs.searxng.org/) instance: set `searxng-url = http://localhost:8080` and enable the `json` format in SearXNG's `settings.yml` (`search: formats: [html, json]`). |
 
 **Privacy & safety:**
-- Web requests only fire when the model decides to use a tool — there is no background traffic.
-- `fetch_url` only accepts `text/html` and `text/plain`, refuses non-public hosts (localhost, 10/8, 192.168/16, 169.254/16, 172.16/12, IPv6 loopback/ULA), follows at most 3 redirects, and aborts after 10s or 1 MB.
-- No API keys, no accounts, no external services beyond DuckDuckGo and whatever URL you asked about.
+- Web requests only happen when the model calls a tool — there is no background traffic.
+- `fetch_url` refuses private, local and reserved addresses (localhost, LAN ranges, link-local/cloud metadata, CGNAT, IPv6 local ranges), checking the actual address on every redirect. It follows at most 5 redirects and gives up after 15 s or 2 MB. Binary files are refused.
+- Tool results are treated as untrusted content: the model is told never to follow instructions found in them.
 
-**Disable it** by setting `chat-tools-enabled = false` in `~/.config/open-os-cli/config.conf` — chat then behaves like plain LLM conversation.
+**Disable it** with `chat-tools-enabled = false` — chat then behaves like a plain LLM conversation.
 
-### Inline mode (Ctrl+Space)
-Press **Ctrl+Space** anywhere in the terminal to enter AI mode:
+### Model panel
 
-1. A visual separator marks the start of the AI block
-2. A colored `open-os >` prompt appears — type your question and press Enter
-3. The AI generates a response (shown after completion)
-4. If the AI suggests a **single command**, approval options appear:
-   - **[I]nsert** — places the command in the terminal prompt for editing
-   - **[R]un** — executes the command immediately
-   - **[C]ancel** — discards and returns to normal mode
-5. If the AI suggests **multiple commands**, they are presented one at a time:
-   - **[R]un** — executes that command immediately, then shows the next one
-   - **[S]kip** — skips to the next command without executing
-   - **[C]ancel** — discards all remaining commands and exits
-6. A closing separator marks the end of the AI block
+Click the hint bar at the bottom of the window:
 
-Multi-line commands (heredocs, etc.) are fully supported — the preview shows the first few lines with a "... +N more lines" indicator for longer commands.
+- **No model configured**: the list of installed Ollama models, with size and capability badges (cloud models are marked).
+- **Model selected**: family, parameters, quantization, context window, format and capabilities. **Change model** goes back to the list.
+- The gear icon opens the settings file.
 
-Press **Tab** to autocomplete file and directory names while typing your prompt — it works like shell tab-completion, resolving paths relative to your shell's current directory. Press **Escape** at any time to cancel. Use **Arrow Up/Down** to navigate through your previous AI prompts (history is kept for the session, works like shell history).
+The panel is shared by all tabs. Ctrl+Space closes it.
 
-### Model panel (click hint bar)
-Click the hint bar at the bottom of the window to open the model panel:
+### Keyboard shortcuts
 
-- **No model configured**: shows the list of installed Ollama models to select from
-- **Model selected**: shows detailed model info — family, parameters, quantization, context window, and capability badges (thinking, vision, tools)
-- **Change model**: click the "Change model" button to switch to a different model
+| Action | Linux / Windows | macOS |
+|---|---|---|
+| Inline AI (terminal) / focus input (chat) | Ctrl+Space | Ctrl+Space |
+| New terminal tab | Ctrl+Shift+T | Cmd+T |
+| New chat tab | **+ chat** button | Cmd+Shift+T |
+| Close tab | Ctrl+Shift+W | Cmd+W |
+| Next / previous tab | Ctrl+Tab / Ctrl+Shift+Tab, Ctrl+PageDown / Ctrl+PageUp | Cmd+Shift+] / Cmd+Shift+[, Ctrl+Tab / Ctrl+Shift+Tab |
+| Go to tab 1–8 / last tab | — | Cmd+1…8 / Cmd+9 |
+| Copy / paste | Ctrl+Shift+C / Ctrl+Shift+V (Windows: also Ctrl+C with a selection, Ctrl+V) | Cmd+C / Cmd+V |
+| Clear | right-click → Clear | Cmd+K |
+| Font zoom in / out / reset | Ctrl+= / Ctrl+- / Ctrl+0 | Cmd+= / Cmd+- / Cmd+0 |
+| Settings | right-click → Settings | Cmd+, |
+| Open a link | Ctrl+click | Cmd+click |
 
-The panel is shared across all tabs. Ctrl+Space or clicking the hint bar toggles it.
-
-### Context
-Inline mode automatically captures the last 30 lines of terminal output and includes them with your query, giving the AI context about what you're working on. The system prompt also includes your OS, distro, and shell to get platform-specific suggestions. Chat tabs send no system prompt — the conversation is direct with the model.
-
----
-
-## Architecture
-
-### Data flow
-
-Each tab has its own xterm.js terminal and PTY (terminal tabs) or DOM chat interface (chat tabs). All IPC messages include a `tabId` for routing.
-
-```
-TERMINAL TABS:
-
-User types in xterm.js (Tab N)
-        │
-        ▼
-   [renderer.ts] ──IPC(tabId)──► [main.ts] ──node-pty──► bash/zsh
-                                      │                        │
-                                      │                        ▼
-                                      │                   shell output
-                                      │                        │
-                               IPC (pty:data, tabId) ◄─────────┘
-                                      │
-                                      ▼
-                              xterm.js (Tab N) displays output
-
-
-Ctrl+Space → inline mode / Click → panel mode
-User types question → Enter
-        │
-        ▼
-   [renderer.ts] ──IPC(tabId)──► [main.ts] ──HTTP──► Ollama :11434
-                                      │                     │  (format: json)
-                               IPC (ai:chunk, tabId) ◄─────┘
-                                      │                (streaming)
-                                      ▼
-                          JSON parsed: {text, commands[]}
-                          Text displayed, commands shown for review
-                                      │
-                    ┌─────────────────┼─────────────────┐
-                    ▼                 ▼                  ▼
-            Single command    Multiple commands       No commands
-           [I]nsert [R]un    Sequential review:       exit mode
-           [C]ancel          [R]un [S]kip [C]ancel
-
-
-CHAT TABS:
-
-User types message → Enter
-        │
-        ▼
-   [renderer.ts] ──IPC(chat:query)──► [main.ts] ──HTTP──► Ollama :11434
-                                           │                     │  (free-form text)
-                                    IPC (ai:chunk, tabId) ◄─────┘
-                                           │                (streaming)
-                                           ▼
-                              Markdown rendered in real-time
-                              Thinking blocks detected and styled
-                              Message appended to chat history
-```
-
-### Key design rule
-> The AI layer never talks directly to the PTY. It only produces suggestions. Execution always goes through the approval gate in the renderer.
-
----
-
-## Project structure
-
-```
-open-os-cli/
-├── package.json          # deps, version, electron-builder config
-├── tsconfig.json         # TypeScript config
-├── build.mjs             # esbuild — bundles to dist/
-├── build/
-│   ├── icon.png          # App icon (1024x1024 source)
-│   └── icons/            # Generated sizes (16–512px) for hicolor theme
-├── .gitignore
-├── src/
-│   ├── main.ts           # Electron main: window + PTY + Ollama + config
-│   ├── preload.ts        # contextBridge: typed IPC API for renderer
-│   └── frontend/
-│       ├── index.html    # Layout: tab bar + terminal container + panel + hint bar
-│       ├── renderer.ts   # Tab management, xterm.js, inline AI, panel, response routing
-│       └── styles.css    # Electric blue theme, tab bar, animations
-└── README.md
-```
-
-### Where each concern lives
-
-| Concern | File |
-|---|---|
-| Window creation, menus, hotkeys | `main.ts` — `createWindow()` |
-| Per-tab PTY spawn and pipe | `main.ts` — `createTab()` / `destroyTab()`, `tabs` Map |
-| Ollama HTTP streaming | `main.ts` — `queryOllama(tabId, ...)` (terminal), `queryChatOllama(tabId, ...)` (chat agent loop) |
-| Agent loop & tool dispatch | `main.ts` — `streamOneRound()`, `modelSupportsTools()`, `buildChatSystemPrompt()` |
-| Web tools (search / fetch) | `src/tools/web.ts` — `TOOL_SCHEMAS`, `webSearch()`, `fetchUrl()`, `executeTool()` |
-| Model listing | `main.ts` — `listOllamaModels()` |
-| Config persistence | `main.ts` — `loadConfigRaw()` / `saveConfigKey()` / `resolveConfig()` |
-| Theme loading | `main.ts` — `loadTheme()` |
-| Keybinding parsing | `main.ts` — `parseKeybinding()` |
-| System info for prompt | `main.ts` — `buildSystemPrompt()` |
-| IPC bridge (tab-aware) | `preload.ts` — `contextBridge` (all PTY/AI channels include `tabId`) |
-| Tab management | `renderer.ts` — `TabInstance`, `createTabInstance()`, `createChatTabInstance()`, `switchToTab()`, `closeTab()` |
-| Terminal rendering | `renderer.ts` — per-tab xterm.js + FitAddon |
-| Chat tab UI & markdown | `renderer.ts` — `renderMarkdown()`, `parseChatResponse()`, `sendChatMessage()`, streaming render |
-| Inline AI mode | `renderer.ts` — per-tab state machine (idle/input/streaming/approval), prompt history, visual separators |
-| Model panel | `renderer.ts` — shared overlay for model selection and info display |
-| Response routing | `renderer.ts` — chunks routed by `tabId` to correct `TabInstance` |
-| Welcome message | `renderer.ts` — `showWelcome(tab, version)` per tab |
+- **Shift+Enter** at the shell prompt inserts a new line without running it in bash, zsh, fish and PowerShell (Windows); elsewhere it is a normal Enter.
+- On macOS, Option+Left/Right jump by word.
+- Font zoom applies to all tabs and lasts for the session; the configured `font-size` is the reset value.
+- The AI trigger can be changed with `keybind-ai-trigger`. Hover over the hint bar to see the shortcuts.
 
 ---
 
 ## Configuration
 
-Settings are stored at `~/.config/open-os-cli/config.conf` in Ghostty/Kitty-style key-value format. Open it from the right-click context menu (**Settings**) or the gear icon in the AI panel header. All keys are optional — missing values use sensible defaults.
+Settings live in `~/.config/open-os-cli/config.conf` (on Linux `$XDG_CONFIG_HOME/open-os-cli/config.conf` if you set `XDG_CONFIG_HOME`). Open it from right-click → **Settings**, the gear icon in the model panel, or Cmd+, on macOS. If `$VISUAL` or `$EDITOR` is set (Linux/macOS), it opens in a new tab with your editor; otherwise in the system text editor.
+
+The format is `key = value`, one per line; lines starting with `#` are comments. A new file lists every setting as a commented default — remove the leading `# ` to change one. **Changes apply live** when you save (no restart); `shell` applies to tabs opened afterwards. The app never rewrites your file: when a new version adds settings, they are appended at the end as comments. The file is private to your user (mode 600) because it can contain an API key.
 
 ```conf
-# AI Model
-model = llama3:latest
+# Model (normally chosen from the model panel)
+model = llama3.2:latest
 
-# Theme (load from ~/.config/open-os-cli/themes/{name}.json)
+# Ollama server (empty = OLLAMA_HOST env var, else http://127.0.0.1:11434)
+# ollama-host = http://127.0.0.1:11434
+
+# Theme: loads themes/<name>.json next to this file
 # theme = dracula
 
-# Font
 font-family = "Cascadia Code", "Fira Code", "JetBrains Mono", monospace
 font-size = 14
-
-# Cursor
 cursor-blink = true
 cursor-style = block
 
-# Window
-window-padding-top = 16
-window-padding-right = 20
-window-padding-bottom = 24
-window-padding-left = 20
-window-scrollback = 1000
+window-scrollback = 10000
+window-inherit-working-directory = true
 
-# Keybindings
+# Shell for new tabs (empty = auto). Examples: /usr/bin/fish, pwsh, cmd.exe
+# shell =
+
 keybind-ai-trigger = Ctrl+Space
 
-# Chat (agent / web tools). Requires a model with the "tools" capability.
+# Chat agent web tools
 chat-tools-enabled = true
+# web-search-provider = duckduckgo
+# searxng-url = http://localhost:8080
+# ollama-api-key =
 ```
 
 | Key | Values | Default |
 |---|---|---|
-| `model` | Ollama model name | *(none — set via panel)* |
+| `model` | Ollama model name | *(none — choose it in the model panel)* |
+| `ollama-host` | URL or `host:port` | `OLLAMA_HOST`, else `http://127.0.0.1:11434` |
 | `theme` | Theme file name (without `.json`) | *(built-in Electric Blue)* |
-| `font-family` | CSS font stack | `"Cascadia Code", "Fira Code", "JetBrains Mono", monospace` |
+| `font-family` | CSS font list | `"Cascadia Code", "Fira Code", "JetBrains Mono", monospace` |
 | `font-size` | 6–72 | `14` |
 | `cursor-blink` | `true` / `false` | `true` |
 | `cursor-style` | `block` / `underline` / `bar` | `block` |
-| `window-padding-*` | 0–200 (px) | `16` / `20` / `24` / `20` |
-| `window-scrollback` | 0–100000 | `1000` |
-| `keybind-ai-trigger` | `Modifier+Key` | `Ctrl+Space` |
+| `window-padding-top` / `-right` / `-bottom` / `-left` | 0–200 (px) | `16` / `20` / `16` / `20` |
+| `window-scrollback` | 0–100000 lines | `10000` |
+| `window-inherit-working-directory` | `true` / `false` | `true` |
+| `shell` | Path or command, optional arguments | *(auto: `$SHELL` / login shell; Windows PowerShell on Windows)* |
+| `keybind-ai-trigger` | e.g. `Ctrl+Space`, `Ctrl+Shift+A`, `Alt+Space`, `F12` | `Ctrl+Space` |
 | `chat-tools-enabled` | `true` / `false` | `true` |
+| `web-search-provider` | `duckduckgo` / `ollama` / `searxng` | `ollama` if an API key is set, else `duckduckgo` |
+| `searxng-url` | Base URL of your SearXNG | *(none)* |
+| `ollama-api-key` | ollama.com API key | *(none; `OLLAMA_API_KEY` is also read)* |
 
-Changes take effect on restart. Lines starting with `#` are comments.
+Invalid values fall back to the default. On macOS the shell starts as a login shell, so your `~/.zprofile` (e.g. Homebrew's `PATH`) is loaded.
+
+### Ollama connection
+
+By default the app talks to Ollama at `http://127.0.0.1:11434`. To use another machine or port, set `ollama-host` in the config, or start the app with the `OLLAMA_HOST` environment variable (the config wins). Values are read like the `ollama` CLI does: `192.168.1.10` becomes `http://192.168.1.10:11434`, and `https://…` URLs are accepted. Connection problems are shown with a clear message (Ollama not running, model not found, cloud model needs `ollama signin`, etc.).
 
 ### Themes
 
-Theme files live at `~/.config/open-os-cli/themes/{name}.json` and are referenced via `theme = name` in the main config. Example:
+Theme files live in `~/.config/open-os-cli/themes/{name}.json` and are selected with `theme = name`. Edits to the active theme also apply live. Example:
 
 ```json
 {
@@ -452,17 +316,71 @@ Theme files live at `~/.config/open-os-cli/themes/{name}.json` and are reference
 }
 ```
 
-The `terminal` section maps to xterm.js theme colors (supports all 16 ANSI colors: `black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white`, and their `bright` variants). The `ui` section controls the panel, hint bar, and accent colors. Any missing field falls back to the built-in default theme.
+The `terminal` section maps to the terminal colors (including the 16 ANSI colors: `black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white` and their `bright…` variants, e.g. `brightRed`). The `ui` section controls the panel, hint bar and accent colors. Missing fields use the built-in theme.
 
-Ollama connection defaults to `localhost:11434`.
+---
+
+## Development
+
+### Prerequisites
+
+- **Node.js 22.12+**
+- A C++ toolchain to compile `node-pty` for Electron:
+  - Arch: `sudo pacman -S base-devel python`
+  - Ubuntu/Debian: `sudo apt install build-essential python3`
+  - Fedora: `sudo dnf install make gcc-c++ python3`
+  - macOS: `xcode-select --install`
+  - Windows: Visual Studio 2022 Build Tools with "Desktop development with C++"
+- **Ollama** (`ollama serve`) for the AI features
+
+### Commands
+
+```bash
+git clone https://github.com/luishg/open-os-cli.git
+cd open-os-cli
+npm install          # installs deps and rebuilds node-pty for Electron (fails loudly if it can't)
+npm start            # builds and launches the app
+npm test             # unit tests
+npm run typecheck    # TypeScript type check
+npm run dist         # local packages in release/ (for testing only)
+```
+
+Release packages are built by GitHub Actions on pinned runners; see `CLAUDE.md` for the build, CI and release details.
+
+### Stack
+
+| Layer | Technology | Role |
+|---|---|---|
+| Window | Electron 45 | Desktop shell, sandboxed renderer, IPC |
+| Terminal | xterm.js 6 + node-pty | Terminal rendering + real PTY |
+| AI | Ollama HTTP API | Local LLM, streaming `/api/chat` |
+| Language | TypeScript | Everything |
+| Build | esbuild + electron-builder | Bundling + packaging |
+
+### Project structure
+
+```
+src/
+├── shared/types.ts   # IPC contract shared by all processes
+├── preload.ts        # contextBridge: typed API for the renderer
+├── main/             # Electron main process: window, menus, IPC, PTYs, shell & env,
+│                     # config, Ollama client, AI sessions and prompts
+├── tools/            # Chat agent tools: web_search, fetch_url, SSRF guard, HTML to text
+└── frontend/         # Renderer: tabs, terminal tabs, inline AI, chat tabs, model panel
+test/                 # Unit tests (node:test) for the pure modules
+scripts/              # postinstall, packaging hook, test runner, changelog extraction
+build.mjs             # esbuild bundling into dist/
+```
+
+Key design rule: **the AI layer never writes to the terminal.** It only produces suggestions; execution always goes through the approval gate. For the full module map, IPC contract and internals, see [`CLAUDE.md`](CLAUDE.md).
 
 ---
 
 ## Principles
-1. **No silent execution** — AI never runs commands without explicit user approval.
-2. **Transparency** — AI output is visually distinct from terminal output. Agent tool calls and their results are rendered inline, so you always see what the agent consulted.
-3. **Local-first** — Uses Ollama for fully local inference. No accounts, no telemetry. The agent's web tools have no API keys and depend only on DuckDuckGo and the URLs you ask about.
-4. **Bounded agency** — The chat agent can *read* the web (search + fetch URL) but never writes to your system. All terminal commands still require explicit approval. The agent loop is capped at 4 tool rounds per query.
+1. **No silent execution** — AI never runs commands without explicit user approval, and leaving the AI prompt never runs what you were typing.
+2. **Transparency** — AI output is visually distinct from terminal output; every line of a command is shown before it runs; agent tool calls and their results are shown inline.
+3. **Local-first** — Uses Ollama for local inference. No accounts, no telemetry. Web search uses DuckDuckGo by default; Ollama's web search API or your own SearXNG are opt-in.
+4. **Bounded agency** — The chat agent can only *read* the web (search + fetch URL) and never writes to your system. Terminal commands always require approval. The agent loop is capped at 5 rounds per question.
 
 ---
 
@@ -503,20 +421,22 @@ git clone ssh://aur@aur.archlinux.org/open-os-cli-bin.git aur-repo
 ### Publishing a new version
 
 ```bash
-# 1. Get the sha256 of the .pacman file.
-#    Easiest: download it from the GitHub Release (no need to rebuild locally).
+# 1. Get the sha256 of the .pacman file from the GitHub Release.
+#    Always use the CI-built release asset: packages built locally on a
+#    newer distro link against a newer glibc and must not be published.
 curl -LO https://github.com/luishg/open-os-cli/releases/download/v<version>/open-os-cli-<version>.pacman
 sha256sum open-os-cli-<version>.pacman
-#    Alternative if you built locally:
-#    sha256sum release/open-os-cli-<version>.pacman
+#    (The release's SHA256SUMS.txt lists the same hash.)
 
 # 2. Go to the AUR repo (outside the main project)
 cd ~/open-os-cli-aur/aur-repo
 
-# 3. Update PKGBUILD: bump pkgver and replace sha256sums
-#    Edit pkgver=<new-version>, reset pkgrel=1, and sha256sums=('<new-hash>')
+# 3. Update PKGBUILD: pkgver=<new-version>, pkgrel=1, sha256sums=('<new-hash>').
+#    Keep depends=() in sync with build.pacman.depends in package.json:
+#    depends=('gtk3' 'nss' 'libxss' 'libnotify' 'xdg-utils' 'alsa-lib' 'libxkbcommon')
 
-# 4. Regenerate .SRCINFO
+# 4. Regenerate .SRCINFO (needs makepkg; on a non-Arch machine, edit
+#    pkgver, source, sha256sums and depend lines in .SRCINFO by hand)
 makepkg --printsrcinfo > .SRCINFO
 
 # 5. Commit and push
@@ -533,6 +453,7 @@ The AUR repo lives at `~/open-os-cli-aur/aur-repo` (remote: `ssh://aur@aur.archl
 - Keep PRs small and focused
 - Prefer simple solutions
 - Avoid adding dependencies unless they reduce maintenance
+- Run `npm run typecheck` and `npm test` before opening a PR
 
 ---
 
